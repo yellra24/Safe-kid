@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 아이 안심 태그 만들기 (서버 미저장)</title>
+  <style>
+    :root {
+      --bg: #FFF9F2;
+      --card: #FFFFFF;
+      --primary: #FF6B35;
+      --primary-dark: #E85A28;
+      --navy: #1E293B;
+      --muted: #64748B;
+      --border: #F1E6D8;
+      --soft: #FFF1E6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      padding: 18px 16px 48px;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .badge {
+      display: inline-block;
+      background: #DCFCE7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.02em; }
+    .desc { font-size: 14px; color: var(--muted); margin: 0; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+    }
+    .mode-tab.active {
+      border-color: var(--primary);
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 12px 0 6px;
+    }
+    .label:first-child { margin-top: 0; }
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    .emoji-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      font-size: 20px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+    .emoji-btn.active {
+      border-color: var(--primary);
+      background: var(--soft);
+    }
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--navy);
+      background: #FFFDFB;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .submit-btn:active { background: var(--primary-dark); }
+    .result { display: none; text-align: center; }
+    .result.show { display: block; }
+    .qr-box {
+      display: inline-block;
+      background: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .qr-box img { width: 220px; height: 220px; display: block; }
+    .hint { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+    .actions { display: flex; gap: 8px; }
+    .act-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #FAFAFA;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .act-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="badge">🔒 서버 저장 0% · QR 전용</div>
+      <h1>우리 아이 안심 태그 만들기</h1>
+      <p class="desc">입력한 정보는 어떤 서버에도 저장되지 않으며 관리자도 볼 수 없어요.</p>
+    </div>
+
+    <div class="mode-tabs">
+      <a class="mode-tab" href="./">📸 사진 포함 버전</a>
+      <a class="mode-tab active" href="nostore.html">🔒 서버 미저장 버전</a>
+    </div>
+
+    <div class="card">
+      <label class="label">캐릭터 아이콘</label>
+      <div class="emoji-grid" id="emojiGrid">
+        <button type="button" class="emoji-btn active" data-e="🐥">🐥</button>
+        <button type="button" class="emoji-btn" data-e="🐻">🐻</button>
+        <button type="button" class="emoji-btn" data-e="🐰">🐰</button>
+        <button type="button" class="emoji-btn" data-e="🐶">🐶</button>
+        <button type="button" class="emoji-btn" data-e="🐱">🐱</button>
+        <button type="button" class="emoji-btn" data-e="🚗">🚗</button>
+        <button type="button" class="emoji-btn" data-e="🦖">🦖</button>
+        <button type="button" class="emoji-btn" data-e="🎀">🎀</button>
+      </div>
+
+      <label class="label">아이 이름 *</label>
+      <input type="text" id="childName" placeholder="예: 홍길동" />
+
+      <label class="label">소속 (어린이집 · 유치원)</label>
+      <input type="text" id="school" placeholder="예: 유아어린이집" />
+
+      <label class="label">보호자 연락처 1 *</label>
+      <div class="row2">
+        <input type="text" id="c1Label" value="엄마" placeholder="호칭" />
+        <input type="tel" id="c1Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">보호자 연락처 2 (선택)</label>
+      <div class="row2">
+        <input type="text" id="c2Label" value="아빠" placeholder="호칭" />
+        <input type="tel" id="c2Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">비상 연락처 3 (선택)</label>
+      <div class="row2">
+        <input type="text" id="c3Label" value="할머니" placeholder="호칭" />
+        <input type="tel" id="c3Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">집 주소 또는 특이사항 (선택)</label>
+      <textarea id="note" rows="2" placeholder="예: 서울시 OO구 OO로 / 땅콩 알레르기 있어요"></textarea>
+
+      <button type="button" class="submit-btn" onclick="generateTag()">서버 저장 없이 QR 만들기</button>
+    </div>
+
+    <div class="card result" id="resultCard">
+      <h2 style="margin:0 0 4px; font-size:18px;">🎉 완성됐어요!</h2>
+      <p class="hint">QR 이미지를 꾹 눌러 저장한 뒤 가방 네임택에 넣어 쓰세요.</p>
+      <div class="qr-box">
+        <img id="qrImg" alt="안심태그 QR" />
+      </div>
+      <div class="actions">
+        <button type="button" class="act-btn" onclick="copyLink()">링크 복사</button>
+        <a id="previewLink" class="act-btn primary" target="_blank">미리보기 열기</a>
+      </div>
+    </div>
+
+    <div class="footer">개인정보는 서버에 저장되지 않고 생성된 QR 링크 안에만 담깁니다.</div>
+  </div>
+
+  <script>
+    let selectedEmoji = '🐥';
+    let generatedUrl = '';
+
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedEmoji = btn.dataset.e;
+      });
+    });
+
+    function toBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function generateTag() {
+      const name = document.getElementById('childName').value.trim();
+      const c1Phone = document.getElementById('c1Phone').value.trim();
+      if (!name) { alert('아이 이름을 입력해 주세요.'); return; }
+      if (!c1Phone) { alert('보호자 연락처 1을 입력해 주세요.'); return; }
+
+      const contacts = [];
+      const addContact = (lId, pId) => {
+        const l = document.getElementById(lId).value.trim() || '보호자';
+        const p = document.getElementById(pId).value.trim();
+        if (p) contacts.push({ l, p });
+      };
+      addContact('c1Label', 'c1Phone');
+      addContact('c2Label', 'c2Phone');
+      addContact('c3Label', 'c3Phone');
+
+      const payload = {
+        e: selectedEmoji,
+        n: name,
+        s: document.getElementById('school').value.trim(),
+        c: contacts,
+        m: document.getElementById('note').value.trim()
+      };
+
+      const encoded = toBase64Url(JSON.stringify(payload));
+      const base = window.location.href.replace(/\/[^\/]*$/, '/');
+      generatedUrl = base + 'card.html#d=' + encoded;
+
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=16&data=' + encodeURIComponent(generatedUrl);
+      document.getElementById('qrImg').src = qrUrl;
+      document.getElementById('previewLink').href = generatedUrl;
+      const rc = document.getElementById('resultCard');
+      rc.classList.add('show');
+      rc.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyLink() {
+      if (!generatedUrl) return;
+      navigator.clipboard?.writeText(generatedUrl).then(() => {
+        alert('안심 태그 링크가 복사되었어요!');
+      }).catch(() => {
+        prompt('아래 링크를 복사해 주세요.', generatedUrl);
+      });
+    }
+  </script>
+</body>
+</html>

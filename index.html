@@ -173,6 +173,28 @@
     }
     .act-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+    }
+    .mode-tab.active {
+      border-color: var(--primary);
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
   </style>
 </head>
 <body>
@@ -181,6 +203,11 @@
       <div class="badge">🛡️ 무료 미아방지 QR 제작</div>
       <h1>우리 아이 안심 태그 만들기</h1>
       <p class="desc">사진과 연락처를 담은 짧은 QR 링크를 만들어 드려요.</p>
+    </div>
+
+    <div class="mode-tabs">
+      <a class="mode-tab active" href="./">📸 사진 포함 버전</a>
+      <a class="mode-tab" href="nostore.html">🔒 서버 미저장 버전</a>
     </div>
 
     <div class="card">
