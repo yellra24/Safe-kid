@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 아이 안심 태그 만들기</title>
+  <style>
+    :root {
+      --bg: #FFF9F2;
+      --card: #FFFFFF;
+      --primary: #FF6B35;
+      --primary-dark: #E85A28;
+      --navy: #1E293B;
+      --muted: #64748B;
+      --border: #F1E6D8;
+      --soft: #FFF1E6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      padding: 18px 16px 48px;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 18px; }
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.02em; }
+    .desc { font-size: 14px; color: var(--muted); margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 12px 0 6px;
+    }
+    .label:first-child { margin-top: 0; }
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    .emoji-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      font-size: 20px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+    .emoji-btn.active {
+      border-color: var(--primary);
+      background: var(--soft);
+    }
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--navy);
+      background: #FFFDFB;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background: #FFFDFB;
+    }
+    .photo-thumb {
+      width: 62px; height: 62px; border-radius: 50%;
+      background: var(--soft); flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; overflow: hidden;
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-side { flex: 1; min-width: 0; }
+    .photo-hint { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+    .file-btn {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #photoInput { display: none; }
+    .clear-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 700; text-decoration: underline;
+      cursor: pointer; padding: 6px 0 0;
+    }
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .submit-btn:active { background: var(--primary-dark); }
+    .submit-btn:disabled { background: #F0B79E; cursor: default; }
+    .result { display: none; text-align: center; }
+    .result.show { display: block; }
+    .qr-box {
+      display: inline-block;
+      background: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .qr-box img { width: 220px; height: 220px; display: block; }
+    .hint { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+    .link-box {
+      font-size: 12px; color: var(--muted); word-break: break-all;
+      background: #FFFDFB; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .actions { display: flex; gap: 8px; }
+    .act-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #FAFAFA;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .act-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="badge">🛡️ 무료 미아방지 QR 제작</div>
+      <h1>우리 아이 안심 태그 만들기</h1>
+      <p class="desc">사진과 연락처를 담은 짧은 QR 링크를 만들어 드려요.</p>
+    </div>
+
+    <div class="card">
+      <label class="label">아이 사진 (선택)</label>
+      <div class="photo-box">
+        <div class="photo-thumb" id="photoThumb">🐥</div>
+        <div class="photo-side">
+          <div class="photo-hint" id="photoHint">사진을 넣으면 태그 카드에 얼굴이 표시돼요.<br />자동으로 작게 줄여서 올라갑니다.</div>
+          <label class="file-btn" for="photoInput">사진 선택</label>
+          <input type="file" id="photoInput" accept="image/*" />
+          <button type="button" class="clear-btn" id="photoClear" style="display:none;" onclick="clearPhoto()">사진 빼기</button>
+        </div>
+      </div>
+
+      <label class="label">캐릭터 아이콘 (사진이 없을 때)</label>
+      <div class="emoji-grid" id="emojiGrid">
+        <button type="button" class="emoji-btn active" data-e="🐥">🐥</button>
+        <button type="button" class="emoji-btn" data-e="🐻">🐻</button>
+        <button type="button" class="emoji-btn" data-e="🐰">🐰</button>
+        <button type="button" class="emoji-btn" data-e="🐶">🐶</button>
+        <button type="button" class="emoji-btn" data-e="🐱">🐱</button>
+        <button type="button" class="emoji-btn" data-e="🚗">🚗</button>
+        <button type="button" class="emoji-btn" data-e="🦖">🦖</button>
+        <button type="button" class="emoji-btn" data-e="🎀">🎀</button>
+      </div>
+
+      <label class="label">아이 이름 *</label>
+      <input type="text" id="childName" placeholder="예: 김라율" />
+
+      <label class="label">소속 (어린이집 · 유치원)</label>
+      <input type="text" id="school" placeholder="예: 송도어린이집" />
+
+      <label class="label">보호자 연락처 1 *</label>
+      <div class="row2">
+        <input type="text" id="c1Label" value="엄마" placeholder="호칭" />
+        <input type="tel" id="c1Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">보호자 연락처 2 (선택)</label>
+      <div class="row2">
+        <input type="text" id="c2Label" value="아빠" placeholder="호칭" />
+        <input type="tel" id="c2Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">비상 연락처 3 (선택)</label>
+      <div class="row2">
+        <input type="text" id="c3Label" value="할머니" placeholder="호칭" />
+        <input type="tel" id="c3Phone" placeholder="010-0000-0000" />
+      </div>
+
+      <label class="label">집 주소 또는 특이사항 (선택)</label>
+      <textarea id="note" rows="2" placeholder="예: 인천 연수구 OO로 / 땅콩 알레르기 있어요"></textarea>
+
+      <button type="button" class="submit-btn" id="submitBtn" onclick="generateTag()">안심 태그 &amp; QR 만들기</button>
+    </div>
+
+    <div class="card result" id="resultCard">
+      <h2 style="margin:0 0 4px; font-size:18px;">🎉 완성됐어요!</h2>
+      <p class="hint">QR 이미지를 꾹 눌러 저장한 뒤 가방 네임택에 넣어 쓰세요.</p>
+      <div class="qr-box">
+        <img id="qrImg" alt="안심태그 QR" />
+      </div>
+      <div class="link-box" id="linkBox"></div>
+      <div class="actions">
+        <button type="button" class="act-btn" onclick="copyLink()">링크 복사</button>
+        <a id="previewLink" class="act-btn primary" target="_blank">미리보기 열기</a>
+      </div>
+    </div>
+
+    <div class="footer">
+      입력한 정보는 안심태그를 보여 주기 위한 목적으로만 저장되고, 링크를 가진 사람만 볼 수 있어요.
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://lipkujjoxafigpsezveu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_fSEqn6pQdAjw9CO8P1N6rw_2QcBhrq3';
+    const TABLE = 'safety_tags';
+    const BUCKET = 'photos';
+
+    let selectedEmoji = '🐥';
+    let generatedUrl = '';
+    let photoBlob = null;
+
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedEmoji = btn.dataset.e;
+        if (!photoBlob) document.getElementById('photoThumb').textContent = selectedEmoji;
+      });
+    });
+
+    document.getElementById('photoInput').addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      shrinkPhoto(file).then(blob => {
+        photoBlob = blob;
+        const url = URL.createObjectURL(blob);
+        document.getElementById('photoThumb').innerHTML = '<img alt="아이 사진 미리보기" src="' + url + '" />';
+        document.getElementById('photoHint').textContent = '사진 준비 완료 (' + Math.round(blob.size / 1024) + 'KB) · 태그 카드에 얼굴로 표시돼요.';
+        document.getElementById('photoClear').style.display = 'inline-block';
+      }).catch(() => {
+        alert('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+      });
+    });
+
+    function clearPhoto() {
+      photoBlob = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoThumb').textContent = selectedEmoji;
+      document.getElementById('photoHint').innerHTML = '사진을 넣으면 태그 카드에 얼굴이 표시돼요.<br />자동으로 작게 줄여서 올라갑니다.';
+      document.getElementById('photoClear').style.display = 'none';
+    }
+
+    // 업로드 전에 브라우저에서 480x480 이하 JPEG(품질 0.8)로 줄입니다.
+    function shrinkPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const MAX = 480;
+            let w = img.width, h = img.height;
+            const scale = Math.min(1, MAX / Math.max(w, h));
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/jpeg', 0.8);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function makeId(len) {
+      const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+      const bytes = new Uint8Array(len);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
+      return out;
+    }
+
+    function toBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function setBusy(busy, text) {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = busy;
+      btn.textContent = busy ? text : '안심 태그 & QR 만들기';
+    }
+
+    async function generateTag() {
+      const name = document.getElementById('childName').value.trim();
+      const c1Phone = document.getElementById('c1Phone').value.trim();
+      if (!name) { alert('아이 이름을 입력해 주세요.'); return; }
+      if (!c1Phone) { alert('보호자 연락처 1을 입력해 주세요.'); return; }
+
+      const contacts = [];
+      const addContact = (lId, pId) => {
+        const l = document.getElementById(lId).value.trim() || '보호자';
+        const p = document.getElementById(pId).value.trim();
+        if (p) contacts.push({ l, p });
+      };
+      addContact('c1Label', 'c1Phone');
+      addContact('c2Label', 'c2Phone');
+      addContact('c3Label', 'c3Phone');
+
+      const school = document.getElementById('school').value.trim();
+      const note = document.getElementById('note').value.trim();
+      const id = makeId(10);
+      const base = window.location.href.replace(/\/[^\/]*(\?.*)?$/, '/');
+
+      setBusy(true, '사진 올리는 중...');
+      try {
+        let photoUrl = '';
+        if (photoBlob) {
+          const up = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + id + '.jpg', {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'image/jpeg'
+            },
+            body: photoBlob
+          });
+          if (!up.ok) throw new Error('storage ' + up.status);
+          photoUrl = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + id + '.jpg';
+        }
+
+        setBusy(true, '태그 만드는 중...');
+        const res = await fetch(SUPABASE_URL + '/rest/v1/' + TABLE, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            id: id,
+            child_name: name,
+            school: school,
+            emoji: selectedEmoji,
+            photo_url: photoUrl,
+            contacts: contacts,
+            note: note
+          })
+        });
+        if (!res.ok) throw new Error('insert ' + res.status);
+
+        generatedUrl = base + 'card.html?id=' + id;
+      } catch (err) {
+        // 서버 저장이 안 되면 예전처럼 정보를 링크에 담아서라도 만들어 줍니다.
+        const payload = { e: selectedEmoji, n: name, s: school, c: contacts, m: note };
+        generatedUrl = base + 'card.html#d=' + toBase64Url(JSON.stringify(payload));
+        alert('앗, 서버 저장에 실패했어요. 대신 정보를 링크 안에 담아서 만들었어요. (사진은 들어가지 않아요)');
+      } finally {
+        setBusy(false);
+      }
+
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=16&data=' + encodeURIComponent(generatedUrl);
+      document.getElementById('qrImg').src = qrUrl;
+      document.getElementById('linkBox').textContent = generatedUrl;
+      document.getElementById('previewLink').href = generatedUrl;
+      const rc = document.getElementById('resultCard');
+      rc.classList.add('show');
+      rc.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyLink() {
+      if (!generatedUrl) return;
+      navigator.clipboard?.writeText(generatedUrl).then(() => {
+        alert('안심 태그 링크가 복사되었어요!');
+      }).catch(() => {
+        prompt('아래 링크를 복사해 주세요.', generatedUrl);
+      });
+    }
+  </script>
+</body>
+</html>
